@@ -119,9 +119,17 @@
 
   <div id="tab-team" class="tab">
     <div class="card">
-      <div class="sec-title">👥 My Direct Team (<span id="teamCount">0</span> / 2)</div>
-      <div class="sec-text">Official Channel: <b style="color:#f5c518;">@GlobalAutopoolOfficial</b></div>
-      <div id="teamContainer"></div>
+      <div class="sec-title">📊 Total Team Members: <span id="totalTeamCount">0</span></div>
+      <div class="sec-text" style="margin-bottom:8px;">Official Channel: <b style="color:#f5c518;">@GlobalAutopoolOfficial</b></div>
+      <div id="teamStatsBox" style="background:#0d0f12;border:1px solid #262b33;border-radius:10px;padding:10px;font-size:12px;line-height:1.7;"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title">🤝 Level 1 — Direct Referrals</div>
+      <div id="l1Container"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title">🌐 Level 2 — Indirect Referrals</div>
+      <div id="l2Container"></div>
     </div>
   </div>
 
@@ -210,19 +218,37 @@
       document.getElementById('wForm').style.display = "block";
     }
 
-    document.getElementById('teamCount').innerText = refsVal;
-    var teamContainer = document.getElementById('teamContainer');
+    // Team Tab Logic
     try {
-      var teamArr = JSON.parse(p.get('team') || '[]');
-      if (teamArr.length === 0) {
-        teamContainer.innerHTML = "<div class='team-item' style='color:#9ca3af;'>No referrals joined yet. Share your link to build your team!</div>";
+      var td = JSON.parse(p.get('team') || '{}');
+      document.getElementById('totalTeamCount').innerText = td.t || 0;
+      document.getElementById('teamStatsBox').innerHTML =
+        "🤝 <b>Level 1 (Direct):</b> " + (td.l1t || 0) + " &nbsp;|&nbsp; <span style='color:#4ade80;'>✅ Active: " + (td.l1a || 0) + "</span> &nbsp;|&nbsp; <span style='color:#f87171;'>⏳ Inactive: " + (td.l1i || 0) + "</span><br>" +
+        "🌐 <b>Level 2 (Indirect):</b> " + (td.l2t || 0) + " &nbsp;|&nbsp; <span style='color:#4ade80;'>✅ Active: " + (td.l2a || 0) + "</span> &nbsp;|&nbsp; <span style='color:#f87171;'>⏳ Inactive: " + (td.l2i || 0) + "</span>";
+
+      var l1Html = "";
+      var l1List = td.l1 || [];
+      if (l1List.length === 0) {
+        l1Html = "<div class='team-item' style='color:#9ca3af;'>No direct referrals yet.</div>";
       } else {
-        var html = "";
-        for (var i = 0; i < teamArr.length; i++) {
-          html += "<div class='team-item'><b>" + (i + 1) + ". " + teamArr[i].name + "</b> (" + teamArr[i].username + ")<br><span style='color:#9ca3af;'>ID: " + teamArr[i].id + "</span></div>";
+        for (var i = 0; i < l1List.length; i++) {
+          var b1 = l1List[i].a == 1 ? "<span style='color:#4ade80;font-weight:700;float:right;'>✅ Active</span>" : "<span style='color:#f87171;font-weight:700;float:right;'>⏳ Inactive</span>";
+          l1Html += "<div class='team-item'>" + b1 + "<b>" + (i + 1) + ". " + l1List[i].n + "</b> (" + l1List[i].u + ")<br><span style='color:#9ca3af;'>ID: " + l1List[i].id + "</span></div>";
         }
-        teamContainer.innerHTML = html;
       }
+      document.getElementById('l1Container').innerHTML = l1Html;
+
+      var l2Html = "";
+      var l2List = td.l2 || [];
+      if (l2List.length === 0) {
+        l2Html = "<div class='team-item' style='color:#9ca3af;'>No Level 2 members yet.</div>";
+      } else {
+        for (var j = 0; j < l2List.length; j++) {
+          var b2 = l2List[j].a == 1 ? "<span style='color:#4ade80;font-weight:700;float:right;'>✅ Active</span>" : "<span style='color:#f87171;font-weight:700;float:right;'>⏳ Inactive</span>";
+          l2Html += "<div class='team-item'>" + b2 + "<b>" + (j + 1) + ". " + l2List[j].n + "</b> (" + l2List[j].u + ")<br><span style='color:#9ca3af;'>ID: " + l2List[j].id + " • Ref: " + l2List[j].r + "</span></div>";
+        }
+      }
+      document.getElementById('l2Container').innerHTML = l2Html;
     } catch (e) {}
 
     function openTab(tabName, btn) {
