@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GlobalAutoFillUSDT</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: #0d0f12; color: #fff; padding: 16px 16px 40px 16px; }
+    .card { background: #16191e; border: 1px solid #262b33; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .flex { display: flex; justify-content: space-between; align-items: center; }
+    .avatar { width: 42px; height: 42px; border-radius: 50%; background: #f5c518; color: #000; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; margin-right: 12px; }
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+    .badge.off { background: rgba(239,68,68,0.15); color: #f87171; border-color: rgba(239,68,68,0.3); }
+    .bal { font-size: 34px; font-weight: 800; margin-top: 8px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat { background: #16191e; border: 1px solid #262b33; border-radius: 12px; padding: 12px; }
+    .st-t { font-size: 11px; color: #9ca3af; margin-bottom: 4px; }
+    .st-v { font-size: 15px; font-weight: 700; }
+    .sec-title { font-size: 15px; font-weight: 800; color: #f5c518; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .sec-text { font-size: 13px; color: #d1d5db; line-height: 1.6; }
+    .copy-box { background: #0d0f12; border: 1px solid #2e343d; border-radius: 10px; padding: 10px 12px; margin: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .copy-val { font-size: 12px; color: #f5c518; word-break: break-all; font-family: monospace; }
+    .copy-btn { background: #f5c518; color: #000; border: none; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .copy-btn:disabled { background: #374151; color: #9ca3af; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+  <div class="card flex">
+    <div style="display:flex;align-items:center;">
+      <div class="avatar" id="av">G</div>
+      <div>
+        <div style="font-weight:700;font-size:15px;" id="nm">Global Member</div>
+        <div style="font-size:12px;color:#9ca3af;" id="id">ID: Loading...</div>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div style="color:#f5c518;font-weight:800;">5 USDT</div>
+      <div style="font-size:11px;color:#9ca3af;">Entry Package</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="flex">
+      <span style="font-size:13px;color:#d1d5db;">🟢 Withdrawable Balance</span>
+      <span class="badge" id="st">🚀 Auto-Fill Active</span>
+    </div>
+    <div class="bal"><span id="bl">0.00</span> <span style="font-size:14px;color:#f5c518;">USDT</span></div>
+  </div>
+
+  <div class="card flex">
+    <span style="font-size:13px;">🔒 Auto Re-Topup Lock</span>
+    <span style="color:#f5c518;font-weight:800;" id="lk">$0.00 / $5.00</span>
+  </div>
+
+  <div class="grid">
+    <div class="stat"><div class="st-t">🤝 Sponsor Income</div><div class="st-v" id="ri">$0.00</div></div>
+    <div class="stat"><div class="st-t">⚡ Auto-Fill Income</div><div class="st-v" id="pi">$0.00</div></div>
+    <div class="stat"><div class="st-t">🎁 Daily Claim Earned</div><div class="st-v" id="dc">$0.00 / $1.00</div></div>
+    <div class="stat"><div class="st-t">👥 Direct Refs / Cycles</div><div class="st-v" id="rc">0/2 • 0 Cycles</div></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">📥 Deposit 5 USDT (BEP20)</div>
+    <div class="sec-text">Send exactly <b>5 USDT (BSC / BEP20 Network)</b> to the address below to activate your ID:</div>
+    <div class="copy-box">
+      <span class="copy-val" id="walletAddr">0x2B0f0ec918156F0cAb801a8b0639C32d45D0c98A</span>
+      <button class="copy-btn" onclick="copyText('walletAddr', this)">Copy</button>
+    </div>
+    <div class="sec-text" style="font-size:12px;color:#9ca3af;">• After sending, paste your TXID in the bot chat.</div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">🔗 Refer & Earn</div>
+    <div class="sec-text">Share your referral link with friends to qualify for withdrawals and earn sponsor bonuses:</div>
+    <div class="copy-box">
+      <span class="copy-val" id="refLink">Loading link...</span>
+      <button class="copy-btn" onclick="copyText('refLink', this)">Copy</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">📤 Withdraw & 🎁 Daily Claim</div>
+    <div class="sec-text">
+      • <b>Minimum Withdrawal:</b> $10.00 USDT & 2 Direct Refs<br>
+      • <b>Daily Bonus:</b> Collect $0.10 USDT/day for 10 days (Max $1.00).<br>
+      <button class="copy-btn" id="claimBtn" style="width:100%; padding:12px; margin-top:10px; margin-bottom:10px; font-size:13px;" onclick="claimBonus(this)">🎁 Claim $0.10 Daily Bonus</button>
+      • Use <b>/withdraw</b> in the bot chat menu to request a payout.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">📊 Global Auto-Fill $5 Plan</div>
+    <div class="sec-text">
+      • <b>Entry Package:</b> 5 USDT<br>
+      • <b>System:</b> 9-ID Fast Cycle Global Auto-Fill<br>
+      • <b>Auto Re-Topup:</b> Automatic re-entry after cycle completion for continuous income.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">🎧 Customer Support</div>
+    <div class="sec-text">
+      Need help with deposits, withdrawals, or account activation?<br>
+      Contact Admin: <b style="color:#f5c518;">@YourAdminUsername</b>
+    </div>
+  </div>
+
+  <script>
+    var tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    var p = new URLSearchParams(window.location.search);
+    var n = p.get('name') || 'Member';
+    var u = p.get('uid') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? String(tg.initDataUnsafe.user.id) : '');
+
+    var balVal = parseFloat(p.get('bal') || 0);
+    var lockVal = parseFloat(p.get('lock') || 0);
+    var refVal = parseFloat(p.get('refInc') || 0);
+    var poolVal = parseFloat(p.get('poolInc') || 0);
+    var claimVal = parseFloat(p.get('claim') || 0);
+
+    document.getElementById('nm').innerText = n;
+    document.getElementById('av').innerText = n.charAt(0).toUpperCase();
+    document.getElementById('id').innerText = 'ID: ' + u;
+    document.getElementById('bl').innerText = balVal.toFixed(2);
+    document.getElementById('lk').innerText = '$' + lockVal.toFixed(2) + ' / $5.00';
+    document.getElementById('ri').innerText = '$' + refVal.toFixed(2);
+    document.getElementById('pi').innerText = '$' + poolVal.toFixed(2);
+    document.getElementById('dc').innerText = '$' + claimVal.toFixed(2) + ' / $1.00';
+    document.getElementById('rc').innerText = (p.get('refs') || '0') + '/2 • ' + (p.get('rebirth') || '0') + ' Cycles';
+
+    document.getElementById('refLink').innerText = "https://" + "t.me/" + "GlobalAutopoolUsdt_bot?start=" + u;
+
+    var st = document.getElementById('st');
+    if (p.get('active') === '1') { st.innerText = '🚀 Auto-Fill Active'; }
+    else { st.innerText = '❌ Inactive'; st.classList.add('off'); }
+
+    var claimBtn = document.getElementById('claimBtn');
+    if (claimVal >= 1.00) {
+      claimBtn.innerText = "✅ 10-Day Bonus Completed ($1.00 Max)";
+      claimBtn.disabled = true;
+    }
+
+    function copyText(elementId, btn) {
+      var text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(function() {
+        btn.innerText = "Copied!";
+        setTimeout(function() { btn.innerText = "Copy"; }, 2000);
+      });
+    }
+
+    function claimBonus(btn) {
+      btn.disabled = true;
+      btn.innerText = "⏳ Claiming...";
+      var webhookUrl = "https://api." + "bots.business/v1/bots/3014603/new-webhook?&command=%2Fapi&public_user_token=2f48712835943b4b61cf6313d4165e53&user_id=62767914";
+      fetch(webhookUrl, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify({ uid: u, cmd: "claim" })
+      });
+      setTimeout(function() {
+        btn.innerText = "✅ Request Sent! Check Bot Chat";
+        if (tg) { tg.showAlert("🎁 Daily Claim request sent! Check your bot chat for +$0.10 USDT confirmation."); }
+      }, 800);
+    }
+  </script>
+</body>
+</html>
