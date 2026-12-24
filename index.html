@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GlobalAutoFillUSDT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global AutoFill</title>
   <script src="https://telegram.org"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
@@ -11,13 +11,14 @@
     .card { background: #16191e; border: 1px solid #262b33; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
     .flex { display: flex; justify-content: space-between; align-items: center; }
     .avatar { width: 42px; height: 42px; border-radius: 50%; background: #f5c518; color: #000; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; margin-right: 12px; }
-    .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+    .badge { padding: 4px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); display: inline-block; }
     .badge.off { background: rgba(239,68,68,0.15); color: #f87171; border-color: rgba(239,68,68,0.3); }
+    .badge.vip { background: rgba(56,189,248,0.15); color: #38bdf8; border-color: rgba(56,189,248,0.3); }
     .bal { font-size: 32px; font-weight: 800; margin-top: 6px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .stat { background: #16191e; border: 1px solid #262b33; border-radius: 12px; padding: 12px; }
     .st-t { font-size: 11px; color: #9ca3af; margin-bottom: 4px; }
-    .st-v { font-size: 15px; font-weight: 700; }
+    .st-v { font-size: 14px; font-weight: 700; }
     .sec-title { font-size: 15px; font-weight: 800; color: #f5c518; margin-bottom: 10px; }
     .sec-text { font-size: 13px; color: #d1d5db; line-height: 1.6; }
     .copy-box { background: #0d0f12; border: 1px solid #2e343d; border-radius: 10px; padding: 10px 12px; margin: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -44,131 +45,125 @@
         <div style="font-size:12px;color:#9ca3af;" id="id">ID: Loading...</div>
       </div>
     </div>
-    <span class="badge" id="st">🚀 Active</span>
+    <div style="text-align:right;">
+      <span class="badge" id="st">✅ $5 Active</span>
+      <span class="badge vip" id="st50" style="display:none;margin-top:4px;">🚀 $50 Active</span>
+    </div>
   </div>
-
   <div class="menu-grid">
-    <button class="m-btn active" onclick="openTab('home', this)">💰 Balance</button>
-    <button class="m-btn" onclick="openTab('deposit', this)">📥 Deposit</button>
-    <button class="m-btn" onclick="openTab('withdraw', this)">📤 Withdraw</button>
-    <button class="m-btn" onclick="openTab('team', this)">👥 My Team</button>
-    <button class="m-btn" onclick="openTab('plan', this)">📊 Plan</button>
-    <button class="m-btn" onclick="openTab('support', this)">📞 Support</button>
+    <button class="m-btn active" onclick="showTab('home',this)">💰 Balance</button>
+    <button class="m-btn" onclick="showTab('dep',this)">📥 Deposit</button>
+    <button class="m-btn" onclick="showTab('wdr',this)">📤 Withdraw</button>
+    <button class="m-btn" onclick="showTab('team',this)">👥 My Team</button>
+    <button class="m-btn" onclick="showTab('plan',this)">📊 Plan</button>
+    <button class="m-btn" onclick="showTab('sup',this)">📞 Support</button>
   </div>
 
   <div id="tab-home" class="tab active">
     <div class="card">
-      <div style="font-size:12px;color:#9ca3af;">🟢 Withdrawable Balance</div>
-      <div class="bal"><span id="bl">0.00</span> <span style="font-size:14px;color:#f5c518;">USDT</span></div>
-      <div style="font-size:12px;color:#f5c518;margin-top:6px;">🔒 Auto Re-Topup Lock: <b id="lk">$0.00 / $5.00</b></div>
+      <div class="st-t">🟢 Withdrawable Balance</div>
+      <div class="bal"><span id="bl">0.00</span> <small style="color:#f5c518;font-size:15px;">USDT</small></div>
+      <div style="font-size:12px;color:#f5c518;margin-top:6px;">🔒 $5 Lock: <b id="lk">$0.00 / $5.00</b></div>
+      <div style="font-size:12px;color:#38bdf8;margin-top:4px;">🚀 $50 Lock: <b id="lk50">$0.00 / $50.00</b></div>
     </div>
 
     <div class="grid">
-      <div class="stat"><div class="st-t">🤝 Sponsor Income</div><div class="st-v" id="ri">$0.00</div></div>
-      <div class="stat"><div class="st-t">⚡ Auto-Fill Income</div><div class="st-v" id="pi">$0.00</div></div>
-      <div class="stat"><div class="st-t">🎁 Daily Claim Earned</div><div class="st-v" id="dc">$0.00 / $1.00</div></div>
-      <div class="stat"><div class="st-t">👥 Direct Refs / Cycles</div><div class="st-v" id="rc">0/2 • 0 Cycles</div></div>
+      <div class="stat"><div class="st-t">🤝 Total Sponsor</div><div class="st-v" id="ri">$0.00</div></div>
+      <div class="stat"><div class="st-t">⚡ Total Auto-Fill</div><div class="st-v" id="pi">$0.00</div></div>
+      <div class="stat"><div class="st-t">🎁 $5 Daily Claim</div><div class="st-v" id="dc">$0.00 / $1.00</div></div>
+      <div class="stat"><div class="st-t">👥 Refs & $5 Cycles</div><div class="st-v" id="rc">0/2 • 0</div></div>
+      <div class="stat"><div class="st-t">🏆 $50 Cycles</div><div class="st-v" id="rb50">0</div></div>
+      <div class="stat"><div class="st-t">💎 $50 Cycle Bonus</div><div class="st-v" id="cb50">$0.00</div></div>
     </div>
 
     <div class="card">
-      <div class="sec-title">🎁 Daily Claim Bonus ($0.10 / Day)</div>
-      <div class="sec-text">Earn $0.10 USDT every 24 hours for 10 days ($1.00 per cycle).</div>
-      <button class="btn" id="claimBtn" onclick="claimBonus(this)">🎁 Claim $0.10 Daily Bonus</button>
+      <div class="sec-title">🎁 Daily Bonus ($0.10/Day)</div>
+      <button class="btn" id="claimBtn" onclick="doClaim(this)">🎁 Claim $0.10 Bonus</button>
     </div>
 
     <div class="card">
-      <div class="sec-title">🔗 Refer & Earn ($1.00 per Referral)</div>
-      <div class="sec-text">Share your link to invite 2 Direct Referrals & unlock withdrawals:</div>
+      <div class="sec-title">🔗 Invite Link (2 Refs Mandatory)</div>
       <div class="copy-box">
         <span class="copy-val" id="refLink">Loading...</span>
-        <button class="btn-sm" onclick="copyText('refLink', this)">Copy</button>
+        <button class="btn-sm" onclick="copyBox('refLink',this)">Copy</button>
       </div>
     </div>
   </div>
-
-  <div id="tab-deposit" class="tab">
+  <div id="tab-dep" class="tab">
     <div class="card">
-      <div class="sec-title">📥 USDT DEPOSIT (5 USDT Activation Fee)</div>
-      <div class="sec-text">
-        Activate your ID & unlock your <b>FREE 10-Chapter Cryptocurrency & Wallet Master Guide (PDF E-Book)</b> by sending exactly <b>5 USDT (BEP20 - BSC Smart Chain)</b>:<br><br>
-        <div class="copy-box">
-          <span class="copy-val" id="walletAddr">0x2B0f0ec918156F0cAb801a8b0639C32d45D0c98A</span>
-          <button class="btn-sm" onclick="copyText('walletAddr', this)">Copy</button>
-        </div>
-        <b>Submit Payment Proof (TXID):</b>
-        <input type="text" id="txidInput" class="inp" placeholder="Paste your Transaction ID (TXID) here..." />
-        <button class="btn" onclick="submitTxid(this)">✅ Submit Deposit TXID</button>
-        <div style="font-size:11px;color:#9ca3af;margin-top:10px;line-height:1.5;">
-          • Once verified, your ID will be activated within 10 minutes & you will receive your Crypto Master Guide E-Book.<br>
-          • Always verify BEP20 network before sending; wrong network transfers are irreversible.
-        </div>
+      <div class="sec-title">📥 5 USDT Basic Activation (BEP20)</div>
+      <div class="copy-box"><span class="copy-val" id="wAddr">0x2B0f0ec918156F0cAb801a8b0639C32d45D0c98A</span><button class="btn-sm" onclick="copyBox('wAddr',this)">Copy</button></div>
+      <input type="text" id="tx5" class="inp" placeholder="Paste $5 Deposit TXID..." />
+      <button class="btn" onclick="sendTx('deposit_txid','tx5',this)">✅ Submit $5 TXID</button>
+    </div>
+    <div class="card">
+      <div class="sec-title">🚀 50 USDT Fast Cycle Upgrade</div>
+      <div id="lock50Box" class="sec-text" style="color:#f87171;">🔒 Activate $5 Plan first to unlock $50 Upgrade.</div>
+      <div id="form50Box" style="display:none;">
+        <div class="sec-text">Send <b>50 USDT (BEP20)</b> to the wallet above & submit TXID:</div>
+        <input type="text" id="tx50" class="inp" placeholder="Paste $50 Upgrade TXID..." />
+        <button class="btn" onclick="sendTx('upgrade50_txid','tx50',this)">🚀 Submit $50 Upgrade TXID</button>
       </div>
     </div>
   </div>
 
-  <div id="tab-withdraw" class="tab">
+  <div id="tab-wdr" class="tab">
     <div class="card">
       <div class="sec-title">📤 Withdraw Funds</div>
-      <div class="sec-text" id="wInfo">Loading withdrawal details...</div>
-      <div id="wForm" style="display:none; margin-top:10px;">
-        <input type="text" id="wWallet" class="inp" placeholder="Enter your USDT (BEP20 / TRC20) Wallet Address..." />
-        <button class="btn" onclick="submitWithdraw(this)">💸 Request Withdrawal</button>
+      <div class="sec-text" id="wInfo">Loading...</div>
+      <div id="wForm" style="display:none;margin-top:8px;">
+        <input type="text" id="wWal" class="inp" placeholder="Enter USDT (BEP20/TRC20) Address..." />
+        <button class="btn" onclick="doWithdraw(this)">💸 Request Withdrawal</button>
       </div>
     </div>
   </div>
-
   <div id="tab-team" class="tab">
     <div class="card">
-      <div class="sec-title">📊 Total Team Members: <span id="totalTeamCount">0</span></div>
-      <div class="sec-text" style="margin-bottom:8px;">Official Channel: <b style="color:#f5c518;">@GlobalAutopoolOfficial</b></div>
-      <div id="teamStatsBox" style="background:#0d0f12;border:1px solid #262b33;border-radius:10px;padding:10px;font-size:12px;line-height:1.7;"></div>
+      <div class="sec-title">📊 Total Team: <span id="tCnt">0</span></div>
+      <div class="sec-text" style="margin-bottom:8px;">Channel: <b style="color:#f5c518;">@GlobalAutopoolOfficial</b></div>
+      <div id="tStats" style="background:#0d0f12;border:1px solid #262b33;border-radius:10px;padding:10px;font-size:12px;line-height:1.8;"></div>
     </div>
     <div class="card">
       <div class="sec-title">🤝 Level 1 — Direct Referrals</div>
-      <div id="l1Container"></div>
+      <div id="l1Box"></div>
     </div>
     <div class="card">
-      <div class="sec-title">🌐 Level 2 — Indirect Referrals</div>
-      <div id="l2Container"></div>
+      <div class="sec-title">🌐 Level 2 — Indirect Summary</div>
+      <div id="l2Box" class="sec-text"></div>
     </div>
   </div>
 
   <div id="tab-plan" class="tab">
     <div class="card">
-      <div class="sec-title">📊 GLOBAL AUTO-FILL USDT ($5 FAST CYCLE PLAN)</div>
+      <div class="sec-title">📊 $5 BASIC FAST CYCLE PLAN</div>
       <div class="sec-text">
-        💵 <b>Joining Fee:</b> 5 USDT (One-Time Only)<br>
-        🎁 <b>Welcome Bonus:</b> FREE Crypto Master Guide (PDF) worth $19.99!<br>
-        👥 <b>Condition:</b> Just 2 Direct Referrals!<br>
-        ⚡ <b>System:</b> 9-ID Fast Auto-Fill Cycle (3 + 6 Global Queue)<br><br>
-        🔹 <b>FAST AUTO-FILL INCOME (9 Global IDs):</b><br>
-        • Level 1 (3 IDs × $1): <b>$3.00 USDT</b><br>
-        • Level 2 (6 IDs × $2): <b>$12.00 USDT</b><br>
-        • Sponsor Income: <b>$1.00 USDT</b> per ref ($2 for 2 Refs)<br>
-        • Daily Claim Bonus: <b>$0.10/day</b> for 10 Days ($1.00/cycle)<br><br>
-        🏆 <b>Total Earning Potential (Per Cycle):</b><br>
-        • Gross Cycle Total: <b>$18.00 USDT</b> ($15 + $2 + $1)<br>
-        • Auto Re-Topup: <b>$5.00 USDT</b> (Automatic Re-Entry)<br>
-        • Net Repeated Profit: <b style="color:#4ade80;">$13.00 USDT Repeatedly!</b><br><br>
-        💸 <b>Withdrawal Rules:</b><br>
-        • Minimum Withdrawal: <b>10 USDT</b> (10% Fee applies)<br>
-        • Mandatory: <b>2 Direct Referrals</b><br>
-        • Processing Time: 1 to 24 Hours
+        💵 <b>Fee:</b> 5 USDT (One-Time) • 🎁 <b>Free PDF Guide</b><br>
+        ⚡ <b>9-ID Cycle:</b> L1 (3×$1=$3) + L2 (6×$2=$12) = <b>$15</b><br>
+        🤝 <b>Sponsor:</b> $1/Ref ($2 for 2) • 🎁 <b>Daily Claim:</b> $0.10×10 ($1)<br>
+        🏆 <b>Gross:</b> $18 | <b>Auto Re-Topup:</b> $5 | <b style="color:#4ade80;">Net Profit: $13</b><br>
+        💸 <b>Withdraw:</b> Min 10 USDT (10% Fee, 2 Refs Mandatory)
+      </div>
+    </div>
+    <div class="card" style="border-color:#38bdf8;">
+      <div class="sec-title" style="color:#38bdf8;">🚀 $50 UPGRADE FAST CYCLE PLAN</div>
+      <div class="sec-text">
+        💵 <b>Upgrade Fee:</b> 50 USDT (One-Time, After $5 Active)<br>
+        ⚡ <b>9-ID Cycle:</b> L1 (3×$10=$30) + L2 (6×$20=$120) = <b>$150</b><br>
+        🤝 <b>Sponsor Income:</b> $15/Direct ($30 for 2 Directs)<br>
+        🎁 <b>Cycle Complete Bonus:</b> $5 (Auto-renewed on Re-Topup)<br>
+        🏆 <b>Gross:</b> $185 | <b>Auto Re-Topup:</b> $50 | <b style="color:#4ade80;">Net Profit: $135</b><br>
+        💸 <b>Withdraw:</b> Min 50 USDT (10% Fee, 2 Direct Refs Mandatory)
       </div>
     </div>
   </div>
 
-  <div id="tab-support" class="tab">
+  <div id="tab-sup" class="tab">
     <div class="card">
       <div class="sec-title">📞 Customer Support</div>
-      <div class="sec-text">
-        If you have any questions or issues regarding Deposit, Activation, or Withdrawal, type your message below and our team will reply to you in the bot chat:
-        <textarea id="supMsg" class="inp" rows="4" placeholder="Write your message to support here..."></textarea>
-        <button class="btn" onclick="sendSupport(this)">📩 Send Message to Support</button>
-      </div>
+      <textarea id="sMsg" class="inp" rows="4" placeholder="Write your message to support..."></textarea>
+      <button class="btn" onclick="doSupport(this)">📩 Send Message</button>
     </div>
   </div>
-
   <script>
     var tg = window.Telegram ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
@@ -179,26 +174,44 @@
 
     var balVal = parseFloat(p.get('bal') || 0);
     var lockVal = parseFloat(p.get('lock') || 0);
+    var lock50Val = parseFloat(p.get('lock50') || 0);
     var refVal = parseFloat(p.get('refInc') || 0);
     var poolVal = parseFloat(p.get('poolInc') || 0);
     var claimVal = parseFloat(p.get('claim') || 0);
     var refsVal = parseInt(p.get('refs') || 0);
     var rbVal = parseInt(p.get('rebirth') || 0);
+    var rb50Val = parseInt(p.get('rb50') || 0);
+    var cb50Val = parseFloat(p.get('cbonus50') || 0);
+    var isAct5 = p.get('active') === '1';
+    var isAct50 = p.get('act50') === '1';
 
     document.getElementById('nm').innerText = n;
     document.getElementById('av').innerText = n.charAt(0).toUpperCase();
     document.getElementById('id').innerText = 'ID: ' + u;
     document.getElementById('bl').innerText = balVal.toFixed(2);
     document.getElementById('lk').innerText = '$' + lockVal.toFixed(2) + ' / $5.00';
+    document.getElementById('lk50').innerText = '$' + lock50Val.toFixed(2) + ' / $50.00';
     document.getElementById('ri').innerText = '$' + refVal.toFixed(2);
     document.getElementById('pi').innerText = '$' + poolVal.toFixed(2);
     document.getElementById('dc').innerText = '$' + claimVal.toFixed(2) + ' / $1.00';
-    document.getElementById('rc').innerText = refsVal + '/2 • ' + rbVal + ' Cycles';
+    document.getElementById('rc').innerText = refsVal + '/2 • ' + rbVal;
+    document.getElementById('rb50').innerText = rb50Val;
+    document.getElementById('cb50').innerText = '$' + cb50Val.toFixed(2);
     document.getElementById('refLink').innerText = "https://" + "t.me/" + "GlobalAutopoolUsdt_bot?start=" + u;
 
     var st = document.getElementById('st');
-    if (p.get('active') === '1') { st.innerText = '🚀 Active'; }
-    else { st.innerText = '❌ Inactive'; st.classList.add('off'); }
+    if (isAct5) {
+      st.innerText = '✅ $5 Active';
+      document.getElementById('lock50Box').style.display = 'none';
+      document.getElementById('form50Box').style.display = 'block';
+    } else {
+      st.innerText = '❌ Inactive';
+      st.classList.add('off');
+    }
+
+    if (isAct50) {
+      document.getElementById('st50').style.display = 'inline-block';
+    }
 
     var claimBtn = document.getElementById('claimBtn');
     if (claimVal >= 1.00) {
@@ -206,25 +219,27 @@
       claimBtn.disabled = true;
     }
 
+    // Withdrawal Logic ($50 Min for $50 Plan Users | $10 Min for $5 Plan Users)
+    var minWdr = isAct50 ? 50.0 : 10.0;
     var wInfo = document.getElementById('wInfo');
     if (refsVal < 2) {
-      wInfo.innerHTML = "❌ <b>Withdrawal Locked!</b><br><br>You need at least <b>2 Direct Referrals</b> to unlock withdrawals.<br>👥 <b>Your Current Referrals:</b> " + refsVal + " / 2<br><br>👉 Invite more friends from the Balance tab!";
-    } else if (balVal < 10) {
-      wInfo.innerHTML = "❌ <b>Insufficient Balance!</b><br><br>💵 <b>Minimum Withdrawal:</b> 10 USDT<br>💰 <b>Your Withdrawable Balance:</b> $" + balVal.toFixed(2) + " USDT";
+      wInfo.innerHTML = "❌ <b>Withdrawal Locked!</b><br><br>Minimum <b>2 Direct Referrals</b> required.<br>👥 <b>Current Referrals:</b> " + refsVal + " / 2";
+    } else if (balVal < minWdr) {
+      wInfo.innerHTML = "❌ <b>Insufficient Balance!</b><br><br>💵 <b>Minimum Withdrawal:</b> $" + minWdr.toFixed(2) + " USDT<br>💰 <b>Your Balance:</b> $" + balVal.toFixed(2) + " USDT";
     } else {
       var fee = balVal * 0.10;
       var net = balVal - fee;
-      wInfo.innerHTML = "💰 <b>Withdrawable Balance:</b> $" + balVal.toFixed(2) + " USDT<br>💸 <b>Withdrawal Fee (10%):</b> -$" + fee.toFixed(2) + " USDT<br>✅ <b>Net You Will Receive:</b> <b style='color:#4ade80;'>$" + net.toFixed(2) + " USDT</b>";
+      wInfo.innerHTML = "💰 <b>Balance:</b> $" + balVal.toFixed(2) + " USDT<br>💸 <b>Fee (10%):</b> -$" + fee.toFixed(2) + " USDT<br>✅ <b>Net Payable:</b> <b style='color:#4ade80;'>$" + net.toFixed(2) + " USDT</b>";
       document.getElementById('wForm').style.display = "block";
     }
 
-    // Team Tab Logic
+    // My Team Logic (Level 1 Badges + Level 2 Counts Only)
     try {
       var td = JSON.parse(p.get('team') || '{}');
-      document.getElementById('totalTeamCount').innerText = td.t || 0;
-      document.getElementById('teamStatsBox').innerHTML =
-        "🤝 <b>Level 1 (Direct):</b> " + (td.l1t || 0) + " &nbsp;|&nbsp; <span style='color:#4ade80;'>✅ Active: " + (td.l1a || 0) + "</span> &nbsp;|&nbsp; <span style='color:#f87171;'>⏳ Inactive: " + (td.l1i || 0) + "</span><br>" +
-        "🌐 <b>Level 2 (Indirect):</b> " + (td.l2t || 0) + " &nbsp;|&nbsp; <span style='color:#4ade80;'>✅ Active: " + (td.l2a || 0) + "</span> &nbsp;|&nbsp; <span style='color:#f87171;'>⏳ Inactive: " + (td.l2i || 0) + "</span>";
+      document.getElementById('tCnt').innerText = td.t || 0;
+      document.getElementById('tStats').innerHTML =
+        "🤝 <b>Level 1:</b> " + (td.l1t || 0) + " | <span style='color:#4ade80;'>✅ $5: " + (td.l1a || 0) + "</span> | <span style='color:#38bdf8;'>🚀 $50: " + (td.l1a50 || 0) + "</span> | <span style='color:#f87171;'>⏳ Off: " + (td.l1i || 0) + "</span><br>" +
+        "🌐 <b>Level 2:</b> " + (td.l2t || 0) + " | <span style='color:#4ade80;'>✅ $5: " + (td.l2a || 0) + "</span> | <span style='color:#38bdf8;'>🚀 $50: " + (td.l2a50 || 0) + "</span> | <span style='color:#f87171;'>⏳ Off: " + (td.l2i || 0) + "</span>";
 
       var l1Html = "";
       var l1List = td.l1 || [];
@@ -232,26 +247,30 @@
         l1Html = "<div class='team-item' style='color:#9ca3af;'>No direct referrals yet.</div>";
       } else {
         for (var i = 0; i < l1List.length; i++) {
-          var b1 = l1List[i].a == 1 ? "<span style='color:#4ade80;font-weight:700;float:right;'>✅ Active</span>" : "<span style='color:#f87171;font-weight:700;float:right;'>⏳ Inactive</span>";
-          l1Html += "<div class='team-item'>" + b1 + "<b>" + (i + 1) + ". " + l1List[i].n + "</b> (" + l1List[i].u + ")<br><span style='color:#9ca3af;'>ID: " + l1List[i].id + "</span></div>";
+          var badges = "";
+          if (l1List[i].a == 1) {
+            badges += "<span class='badge' style='margin-left:4px;'>✅ $5 Active</span>";
+          } else {
+            badges += "<span class='badge off' style='margin-left:4px;'>⏳ Inactive</span>";
+          }
+          if (l1List[i].a50 == 1) {
+            badges += "<span class='badge vip' style='margin-left:4px;'>🚀 $50 Active</span>";
+          }
+          l1Html += "<div class='team-item'><div style='float:right;'>" + badges + "</div><b>" + (i + 1) + ". " + l1List[i].n + "</b> (" + l1List[i].u + ")<br><span style='color:#9ca3af;'>ID: " + l1List[i].id + "</span></div>";
         }
       }
-      document.getElementById('l1Container').innerHTML = l1Html;
+      document.getElementById('l1Box').innerHTML = l1Html;
 
-      var l2Html = "";
-      var l2List = td.l2 || [];
-      if (l2List.length === 0) {
-        l2Html = "<div class='team-item' style='color:#9ca3af;'>No Level 2 members yet.</div>";
-      } else {
-        for (var j = 0; j < l2List.length; j++) {
-          var b2 = l2List[j].a == 1 ? "<span style='color:#4ade80;font-weight:700;float:right;'>✅ Active</span>" : "<span style='color:#f87171;font-weight:700;float:right;'>⏳ Inactive</span>";
-          l2Html += "<div class='team-item'>" + b2 + "<b>" + (j + 1) + ". " + l2List[j].n + "</b> (" + l2List[j].u + ")<br><span style='color:#9ca3af;'>ID: " + l2List[j].id + " • Ref: " + l2List[j].r + "</span></div>";
-        }
-      }
-      document.getElementById('l2Container').innerHTML = l2Html;
+      document.getElementById('l2Box').innerHTML =
+        "<div class='team-item' style='line-height:1.8;'>" +
+        "👥 <b>Total Level 2 Team:</b> " + (td.l2t || 0) + "<br>" +
+        "✅ <b>$5 Active Members:</b> <span style='color:#4ade80;font-weight:700;'>" + (td.l2a || 0) + "</span><br>" +
+        "🚀 <b>$50 Active Members:</b> <span style='color:#38bdf8;font-weight:700;'>" + (td.l2a50 || 0) + "</span><br>" +
+        "⏳ <b>Inactive Members:</b> <span style='color:#f87171;font-weight:700;'>" + (td.l2i || 0) + "</span>" +
+        "</div>";
     } catch (e) {}
 
-    function openTab(tabName, btn) {
+    function showTab(tabName, btn) {
       var tabs = document.getElementsByClassName('tab');
       for (var i = 0; i < tabs.length; i++) { tabs[i].classList.remove('active'); }
       var btns = document.getElementsByClassName('m-btn');
@@ -260,7 +279,7 @@
       btn.classList.add('active');
     }
 
-    function copyText(elementId, btn) {
+    function copyBox(elementId, btn) {
       var text = document.getElementById(elementId).innerText;
       navigator.clipboard.writeText(text).then(function() {
         btn.innerText = "Copied!";
@@ -268,8 +287,7 @@
       });
     }
 
-    var webhookUrl = "https://api.bots.business/v1/bots/3014603/new-webhook?&command=%2Fapi_v2&public_user_token=010073483d449fb2fbbabd2295f22bbd&user_id=62767914";
-
+    var webhookUrl = var webhookUrl = "https://api.bots.business/v1/bots/3014603/new-webhook?&command=%2Fapi_v2&public_user_token=010073483d449fb2fbbabd2295f22bbd&user_id=62767914";
 
     function sendApi(payload, btn, successText, alertMsg) {
       btn.disabled = true;
@@ -285,35 +303,35 @@
       }, 800);
     }
 
-    function claimBonus(btn) {
-      sendApi({ uid: u, cmd: "claim" }, btn, "✅ Request Sent!", "🎁 Daily Claim request sent! Check your bot chat for confirmation.");
+    function doClaim(btn) {
+      sendApi({ uid: u, cmd: "claim" }, btn, "✅ Request Sent!", "🎁 Daily Claim request sent! Check your bot chat.");
     }
 
-    function submitTxid(btn) {
-      var txid = document.getElementById('txidInput').value.trim();
+    function sendTx(cmdName, inputId, btn) {
+      var txid = document.getElementById(inputId).value.trim();
       if (txid.length < 6) {
         if (tg) tg.showAlert("❌ Please enter a valid Transaction ID (TXID).");
         return;
       }
-      sendApi({ uid: u, cmd: "deposit_txid", txid: txid }, btn, "✅ TXID Submitted!", "✅ Payment proof submitted! Admin will activate your ID within 10 minutes.");
+      sendApi({ uid: u, cmd: cmdName, txid: txid }, btn, "✅ TXID Submitted!", "✅ Payment proof submitted! Admin will verify within 10 minutes.");
     }
 
-    function submitWithdraw(btn) {
-      var wallet = document.getElementById('wWallet').value.trim();
+    function doWithdraw(btn) {
+      var wallet = document.getElementById('wWal').value.trim();
       if (wallet.length < 15) {
-        if (tg) tg.showAlert("❌ Please enter a valid USDT (BEP20 / TRC20) wallet address.");
+        if (tg) tg.showAlert("❌ Please enter a valid USDT wallet address.");
         return;
       }
-      sendApi({ uid: u, cmd: "withdraw", wallet: wallet }, btn, "✅ Withdrawal Requested!", "✅ Withdrawal request submitted! Processing time: 1 to 24 hours.");
+      sendApi({ uid: u, cmd: "withdraw", wallet: wallet }, btn, "✅ Requested!", "✅ Withdrawal request submitted! Processing time: 1 to 24 hours.");
     }
 
-    function sendSupport(btn) {
-      var msg = document.getElementById('supMsg').value.trim();
+    function doSupport(btn) {
+      var msg = document.getElementById('sMsg').value.trim();
       if (msg.length < 2) {
         if (tg) tg.showAlert("❌ Please write your message first.");
         return;
       }
-      sendApi({ uid: u, cmd: "support", msg: msg }, btn, "✅ Message Sent!", "✅ Support message sent! Our team will reply to you in the bot chat.");
+      sendApi({ uid: u, cmd: "support", msg: msg }, btn, "✅ Sent!", "✅ Support message sent! We will reply in bot chat.");
     }
   </script>
 </body>
